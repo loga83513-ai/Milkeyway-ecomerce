@@ -1,0 +1,364 @@
+INSERT INTO categories (category_name, category_slug) VALUES
+('Women Ethnic', 'women-ethnic'),
+('Women Western', 'women-western'),
+('Men', 'men'),
+('Kids and Toys', 'kids-toys'),
+('Home and Kitchen', 'home-kitchen'),
+('Beauty and Health', 'beauty-health'),
+('Jewellery and Accessories', 'jewellery-accessories'),
+('Bags and Footwear', 'bags-footwear'),
+('Electronics', 'electronics');
+STEP 1 — INSERT CATEGORIES
+INSERT INTO categories (category_name, category_slug) VALUES
+('Women Ethnic', 'women-ethnic'),
+('Women Western', 'women-western'),
+('Men', 'men'),
+('Kids and Toys', 'kids-toys'),
+('Home and Kitchen', 'home-kitchen'),
+('Beauty and Health', 'beauty-health'),
+('Jewellery and Accessories', 'jewellery-accessories'),
+('Bags and Footwear', 'bags-footwear'),
+('Electronics', 'electronics');
+✅ STEP 2 — INSERT SUBCATEGORIES
+
+👉 IMPORTANT:
+இங்க category_id based ஆக insert பண்ணுறோம் (மேல insert order sameனா IDs correct ஆகும்)
+
+🟣 Women Ethnic (category_id = 1)
+INSERT INTO subcategories (category_id, subcategory_name) VALUES
+(1, 'Sarees'),
+(1, 'Kurtis'),
+(1, 'Kurta Sets'),
+(1, 'Dupatta Sets'),
+(1, 'Lehengas'),
+(1, 'Blouses');
+🟣 Women Western (category_id = 2)
+INSERT INTO subcategories (category_id, subcategory_name) VALUES
+(2, 'Tops'),
+(2, 'Dresses'),
+(2, 'Jeans'),
+(2, 'T-shirts'),
+(2, 'Pants');
+🟣 Men (category_id = 3)
+INSERT INTO subcategories (category_id, subcategory_name) VALUES
+(3, 'T-shirts'),
+(3, 'Shirts'),
+(3, 'Jeans'),
+(3, 'Trousers'),
+(3, 'Ethnic Wear');
+🟣 Kids and Toys (category_id = 4)
+INSERT INTO subcategories (category_id, subcategory_name) VALUES
+(4, 'Boys Clothing'),
+(4, 'Girls Clothing'),
+(4, 'Toys'),
+(4, 'Baby Care');
+🟣 Home and Kitchen (category_id = 5)
+INSERT INTO subcategories (category_id, subcategory_name) VALUES
+(5, 'Kitchen'),
+(5, 'Home Decor'),
+(5, 'Bedding'),
+(5, 'Bathroom');
+🟣 Beauty and Health (category_id = 6)
+INSERT INTO subcategories (category_id, subcategory_name) VALUES
+(6, 'Makeup'),
+(6, 'Skincare'),
+(6, 'Haircare'),
+(6, 'Health');
+🟣 Jewellery and Accessories (category_id = 7)
+INSERT INTO subcategories (category_id, subcategory_name) VALUES
+(7, 'Earrings'),
+(7, 'Necklaces'),
+(7, 'Bangles'),
+(7, 'Watches');
+🟣 Bags and Footwear (category_id = 8)
+INSERT INTO subcategories (category_id, subcategory_name) VALUES
+(8, 'Women Bags'),
+(8, 'Men Bags'),
+(8, 'Women Footwear'),
+(8, 'Men Footwear');
+🟣 Electronics (category_id = 9)
+INSERT INTO subcategories (category_id, subcategory_name) VALUES
+(9, 'Mobiles'),
+(9, 'Accessories'),
+(9, 'Laptops'),
+(9, 'Audio');
+
+1. Tables Structure (Important)
+📂 Categories Table
+CREATE TABLE categories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+📂 Subcategories Table
+CREATE TABLE subcategories (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    category_id INT,
+    name VARCHAR(100) NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (category_id) REFERENCES categories(id)
+);
+📦 Products Table (update version)
+CREATE TABLE products (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    seller_id INT,
+    product_name VARCHAR(150),
+    description TEXT,
+    price DECIMAL(10,2),
+    cost_price DECIMAL(10,2) DEFAULT 0,
+    stock INT,
+    category_id INT,
+    subcategory_id INT,
+    image_url VARCHAR(255),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (seller_id) REFERENCES users(id),
+    FOREIGN KEY (category_id) REFERENCES categories(id),
+    FOREIGN KEY (subcategory_id) REFERENCES subcategories(id)
+);
+🛠️ 2. Admin Page – Show & Edit Products
+
+👉 Admin page la:
+
+SELECT query use panni data fetch pannuvom
+SELECT 
+  p.id,
+  p.product_name,
+  p.price,
+  p.stock,
+  c.name AS category,
+  s.name AS subcategory
+FROM products p
+JOIN categories c ON p.category_id = c.id
+JOIN subcategories s ON p.subcategory_id = s.id;
+
+👉 Admin edit pannina:
+
+UPDATE products
+SET 
+  product_name = 'New Name',
+  price = 1500,
+  stock = 20
+WHERE id = 1;
+
+✅ updated_at automatically update aagum
+👉 So DB la admin change reflect aagum ✔️
+
+🔄 3. Seller → Category Request Flow
+
+Seller:
+👉 “New category venum” nu request pannuvaan
+
+Admin:
+
+INSERT INTO categories (name) VALUES ('Electronics');
+
+Subcategory:
+
+INSERT INTO subcategories (category_id, name)
+VALUES (1, 'Mobiles');
+⚡ 4. Automatic UI Update (IMPORTANT)
+
+👉 Idhu backend + frontend logic:
+
+Seller Add Product Page:
+SELECT * FROM categories;
+SELECT * FROM subcategories;
+
+👉 Page load aagumbodhu DB la irukkura latest data fetch pannum
+➡️ So admin add pannina odane auto reflect ✔️
+
+Customer Page:
+
+Same query 👇
+
+SELECT * FROM categories;
+
+➡️ UI la menu build pannuvom
+➡️ New category automatically show aagum ✔️
+
+🔥 5. Flow Summary
+🧑‍💼 Admin:
+View all products
+Edit products → DB update
+Add category/subcategory
+🧑 Seller:
+Add product (use category dropdown from DB)
+🛍️ Customer:
+See categories dynamically from DB
+🚀 Important Concept
+
+👉 Hardcode panna koodadhu
+❌ Electronics, Fashion nu code la ezhudha koodadhu
+
+👉 Always:
+✅ Fetch from DB
+
+🧩 Architecture Flow
+Admin → DB ← Seller
+        ↓
+     Customer
+💡 Extra (Pro Level)
+
+If you want more clean system:
+
+Add status column:
+status ENUM('active','inactive') DEFAULT 'active'
+
+👉 Admin disable pannalaam product/category
+
+
+CREATE TABLE product_variants (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT,
+  color VARCHAR(50),
+  size VARCHAR(50),
+  price DECIMAL(10,2),
+  stock INT,
+  image_url VARCHAR(255)
+);
+
+
+
+
+
+INSERT INTO categories (category_name, category_slug, created_at)
+VALUES ("Sports", "sports", NOW());
+
+
+INSERT INTO subcategories (category_id, subcategory_name, created_at)
+VALUES 
+(10, "Cricket", NOW()),
+(10, "Football", NOW()),
+(10, "Gym Equipment", NOW());
+
+
+
+
+
+
+
+
+
+ALTER TABLE products ADD COLUMN type VARCHAR(20) DEFAULT 'simple';
+
+
+
+product table ALTER TABLE products 
+ADD material VARCHAR(100),
+ADD weight VARCHAR(50),
+ADD country_origin VARCHAR(100),
+ADD hsn_code VARCHAR(50);
+
+spcifcation table CREATE TABLE product_specifications (
+  spec_id INT AUTO_INCREMENT PRIMARY KEY,
+  product_id INT,
+  spec_name VARCHAR(100),
+  spec_value VARCHAR(255)
+);
+
+
+Table Ascending	Action	Rows 	Type	Collation	Size	Overhead
+	categories	 	Browse Browse	Structure Structure	Search Search	Insert Insert	Empty Empty	Drop Drop	12	InnoDB	utf8mb4_general_ci	16.0 KiB	-
+	products	 	Browse Browse	Structure Structure	Search Search	Insert Insert	Empty Empty	Drop Drop	23	InnoDB	utf8mb4_general_ci	32.0 KiB	-
+	product_specifications	 	Browse Browse	Structure Structure	Search Search	Insert Insert	Empty Empty	Drop Drop	16	InnoDB	utf8mb4_general_ci	16.0 KiB	-
+	sellers	 	Browse Browse	Structure Structure	Search Search	Insert Insert	Empty Empty	Drop Drop	6	InnoDB	utf8mb4_general_ci	32.0 KiB	-
+	subcategories	 	Browse Browse	Structure Structure	Search Search	Insert Insert	Empty Empty	Drop Drop	46	InnoDB	utf8mb4_general_ci	32.0 KiB	-
+	users	 	Browse Browse	Structure Structure	Search Search	Insert Insert	Empty Empty	Drop Drop	0	InnoDB	utf8mb4_general_ci	32.0 KiB	
+
+
+# Option A: Fresh database
+mysql -u root -p meesho_db < Updated/backend/dbsql.txt
+
+# Option B: Alter existing tables
+mysql -u root -p meesho_db < Updated/backend/fix_database_schema.sql
+
+# Option C: Manual commands
+mysql -u root -p meesho_db
+ALTER TABLE products CHANGE COLUMN image_urls image_url VARCHAR(255);
+
+
+
+
+
+
+
+CREATE TABLE user_addresses (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  user_id INT,
+  full_name VARCHAR(100),
+  phone VARCHAR(15),
+  pincode VARCHAR(10),
+  address_line1 TEXT,
+  address_line2 TEXT,
+  city VARCHAR(50),
+  state VARCHAR(50),
+  country VARCHAR(50) DEFAULT 'India',
+  address_type ENUM('home','office'),
+  is_default BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (user_id) REFERENCES users(id)
+  
+);
+
+
+CREATE TABLE user_addresses (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT,
+  full_name VARCHAR(100),
+  phone VARCHAR(15),
+  pincode VARCHAR(10),
+  address_line1 TEXT,
+  address_line2 TEXT,
+  city VARCHAR(50),
+  state VARCHAR(50),
+  country VARCHAR(50) DEFAULT 'India',
+  address_type ENUM('home', 'office') DEFAULT 'home',
+  is_default BOOLEAN DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE order_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT,
+  product_id INT,
+  quantity INT,
+  price DECIMAL(10,2),
+
+  FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+);
+
+
+
+
+CREATE TABLE payments (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT,
+  payment_method ENUM('COD','UPI','CARD','WALLET'),
+  payment_status ENUM('pending','success','failed') DEFAULT 'pending',
+  transaction_id VARCHAR(100),
+  amount DECIMAL(10,2),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (order_id) REFERENCES orders(id)
+);
+
+
+CREATE TABLE orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT,   -- ✅ MATCH users.id
+  address_id INT,
+  total_amount DECIMAL(10,2),
+  payment_id INT,
+  order_status ENUM('pending','confirmed','shipped','delivered') DEFAULT 'pending',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (user_id) REFERENCES users(id),
+  FOREIGN KEY (address_id) REFERENCES users_addresses(id)
+);
